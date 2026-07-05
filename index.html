@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>健康助手 Demo</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="topbar" aria-label="应用状态">
+        <div>
+          <p class="eyebrow">节气生活方式助手</p>
+          <h1>健康助手</h1>
+        </div>
+        <button class="icon-button" id="resetButton" type="button" aria-label="重置打卡">
+          <span aria-hidden="true">↻</span>
+        </button>
+      </section>
+
+      <section class="season-hero" aria-label="今日节气推荐">
+        <div class="season-art" aria-hidden="true">
+          <div class="sun"></div>
+          <div class="leaf leaf-a"></div>
+          <div class="leaf leaf-b"></div>
+          <div class="wave"></div>
+        </div>
+        <div class="season-copy">
+          <p class="eyebrow">今日节气</p>
+          <h2 id="termName">小暑</h2>
+          <p id="termRange">7月6日 - 7月21日</p>
+          <div class="weather-row">
+            <span id="weatherCity">洛杉矶</span>
+            <span id="weatherText">31°C · 晴 · 午后较热</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="control-grid" aria-label="个人画像">
+        <label class="field">
+          <span>节气</span>
+          <select id="termSelect">
+            <option value="xiaoshu">小暑</option>
+            <option value="dashu">大暑</option>
+            <option value="liqiu">立秋</option>
+            <option value="chushu">处暑</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>城市</span>
+          <select id="citySelect">
+            <option value="losangeles">洛杉矶</option>
+            <option value="shanghai">上海</option>
+            <option value="beijing">北京</option>
+            <option value="guangzhou">广州</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>目标</span>
+          <select id="goalSelect">
+            <option value="light">轻养生</option>
+            <option value="weight">控体重</option>
+            <option value="sleep">改善睡眠</option>
+            <option value="energy">提升精力</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>运动基础</span>
+          <select id="levelSelect">
+            <option value="beginner">几乎不动</option>
+            <option value="casual">偶尔运动</option>
+            <option value="regular">规律运动</option>
+          </select>
+        </label>
+      </section>
+
+      <section class="condition-panel" aria-label="今日身体状态">
+        <div class="section-heading compact">
+          <div>
+            <p class="eyebrow">今日状态</p>
+            <h2>安全筛选</h2>
+          </div>
+          <span class="score-pill" id="safetyLevel">常规强度</span>
+        </div>
+        <div class="condition-list" id="conditionList">
+          <label><input type="checkbox" value="neck"> 肩颈不适</label>
+          <label><input type="checkbox" value="knee"> 膝盖不适</label>
+          <label><input type="checkbox" value="pressure"> 血压/心血管风险</label>
+          <label><input type="checkbox" value="tired"> 今天疲劳</label>
+        </div>
+        <p class="condition-note" id="conditionNote">未选择特殊状态时，按当前运动基础推荐。</p>
+      </section>
+
+      <section class="today-panel" aria-label="今日行动">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">今日行动</p>
+            <h2>吃、动、休息</h2>
+          </div>
+          <span id="scoreText" class="score-pill">0/3</span>
+        </div>
+
+        <div class="action-list">
+          <article class="action-card" data-task="food">
+            <button class="check-button" type="button" aria-label="完成饮食任务">
+              <span></span>
+            </button>
+            <div>
+              <p class="card-label">饮食</p>
+              <h3 id="foodTitle">冬瓜番茄豆腐汤</h3>
+              <p id="foodDesc">清爽补水，搭配优质蛋白，适合高温天的轻晚餐。</p>
+            </div>
+          </article>
+
+          <article class="action-card" data-task="move">
+            <button class="check-button" type="button" aria-label="完成运动任务">
+              <span></span>
+            </button>
+            <div>
+              <p class="card-label">运动</p>
+              <h3 id="moveTitle">18 分钟室内拉伸</h3>
+              <p id="moveDesc">避开午后高温，选择肩颈、髋部和小腿放松。</p>
+            </div>
+          </article>
+
+          <article class="action-card" data-task="rest">
+            <button class="check-button" type="button" aria-label="完成作息任务">
+              <span></span>
+            </button>
+            <div>
+              <p class="card-label">作息</p>
+              <h3 id="restTitle">睡前 30 分钟降刺激</h3>
+              <p id="restDesc">减少冰饮和高强度训练，给身体一点降温时间。</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="insight-grid" aria-label="推荐解释">
+        <article class="info-panel">
+          <p class="eyebrow">为什么这样推荐</p>
+          <h2 id="whyTitle">小暑重在清爽和避热</h2>
+          <p id="whyText">节气表达用于提醒季节变化，推荐规则会再结合天气、目标和运动基础，避免给出过强或不适合的建议。</p>
+        </article>
+
+        <article class="info-panel">
+          <p class="eyebrow">当季食材</p>
+          <div class="tag-list" id="foodTags"></div>
+        </article>
+      </section>
+
+      <section class="plan-panel" aria-label="15天节气计划">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">节气周期</p>
+            <h2>15 天轻计划</h2>
+          </div>
+          <span id="planProgress" class="score-pill">第 1 天</span>
+        </div>
+        <div class="plan-strip" id="planStrip"></div>
+      </section>
+
+      <section class="detail-grid" aria-label="食谱和反馈">
+        <article class="info-panel">
+          <div class="section-heading compact">
+            <div>
+              <p class="eyebrow">今日菜单</p>
+              <h2 id="recipeTitle">小暑轻食菜单</h2>
+            </div>
+          </div>
+          <ul class="recipe-list" id="recipeList"></ul>
+        </article>
+
+        <article class="info-panel">
+          <div class="section-heading compact">
+            <div>
+              <p class="eyebrow">购物清单</p>
+              <h2>顺手买这些</h2>
+            </div>
+          </div>
+          <div class="shopping-list" id="shoppingList"></div>
+        </article>
+
+        <article class="info-panel feedback-panel">
+          <p class="eyebrow">推荐反馈</p>
+          <h2>今天这套建议怎么样？</h2>
+          <div class="feedback-row" id="feedbackRow">
+            <button type="button" data-feedback="useful">有用</button>
+            <button type="button" data-feedback="hard">太难</button>
+            <button type="button" data-feedback="swap">想换一套</button>
+          </div>
+          <p id="feedbackText">你的反馈会影响下一次推荐权重。</p>
+        </article>
+      </section>
+
+      <section class="practice-panel" aria-label="传统功法教学">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">传统功法</p>
+            <h2>今日动作教学</h2>
+          </div>
+          <span id="practiceMeta" class="score-pill">12 分钟 · 低强度</span>
+        </div>
+
+        <div class="practice-layout">
+          <div class="practice-tabs" id="practiceTabs">
+            <button type="button" data-practice="baduanjin">八段锦</button>
+            <button type="button" data-practice="wuqinxi">五禽戏</button>
+            <button type="button" data-practice="yijinjing">易筋经</button>
+          </div>
+
+          <article class="practice-card">
+            <div class="practice-figure pose-lift" id="practiceFigure" aria-hidden="true">
+              <span class="arm-line"></span>
+              <span class="leg-line"></span>
+            </div>
+            <div>
+              <p class="eyebrow" id="practiceFit">适合久坐和运动新手</p>
+              <h3 id="practiceTitle">八段锦 · 双手托天理三焦</h3>
+              <p id="practiceDesc">用缓慢上举和下落打开肩背，适合作为小暑高温天的低强度活动。</p>
+              <div class="coach-box">
+                <div>
+                  <p class="eyebrow">当前动作</p>
+                  <strong id="currentMove">双手托天</strong>
+                </div>
+                <div>
+                  <p class="eyebrow">下一动作</p>
+                  <strong id="nextMove">左右开弓</strong>
+                </div>
+              </div>
+              <p class="cue-text" id="cueText">吸气上举，呼气下落，肩膀保持放松。</p>
+              <ol class="step-list" id="practiceSteps"></ol>
+              <p class="safety-note" id="practiceSafety">动作全程保持自然呼吸，肩颈不适时减少上举幅度。</p>
+              <div class="timer-box" aria-label="跟练计时器">
+                <div class="timer-top">
+                  <span id="timerLabel">第 1/3 动作</span>
+                  <strong id="timerText">00:30</strong>
+                </div>
+                <p class="coach-status" id="coachStatus">准备好后开始，系统会先给 3 秒预备时间。</p>
+                <div class="timer-track">
+                  <span id="timerBar"></span>
+                </div>
+                <div class="timer-actions">
+                  <button type="button" id="timerToggle">开始</button>
+                  <button type="button" id="timerNext">下一个</button>
+                  <button type="button" id="timerReset">重置</button>
+                </div>
+                <label class="voice-toggle">
+                  <input type="checkbox" id="voiceToggle">
+                  <span>语音口令</span>
+                </label>
+                <div class="completion-note" id="completionNote" hidden>
+                  <strong>本套跟练完成</strong>
+                  <span>已为你完成今日运动打卡，建议喝几口水，慢慢恢复呼吸。</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="medical-panel" aria-label="健康安全声明">
+        <div class="section-heading compact">
+          <div>
+            <p class="eyebrow">安全声明</p>
+            <h2>生活方式建议，不替代医疗诊断</h2>
+          </div>
+          <span class="score-pill" id="medicalRisk">低风险</span>
+        </div>
+        <p id="medicalAdvice">当前建议适用于一般生活方式管理。如有疾病、孕产、术后恢复或正在用药，请先咨询医生或专业人士。</p>
+        <label class="ack-row">
+          <input type="checkbox" id="medicalAck">
+          <span>我知道这些建议不能替代医生、营养师或康复师的专业意见。</span>
+        </label>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
