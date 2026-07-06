@@ -60,6 +60,33 @@ const termData = {
   }
 };
 
+const termKnowledge = {
+  xiaoshu: {
+    origin: "小暑是二十四节气中的第十一个节气，表示暑热正式登场但还未到一年最热。",
+    phenology: "小暑三候常写作：一候温风至，二候蟋蟀居宇，三候鹰始鸷。它把热风、昆虫活动和动物行为变化，转成可感知的时间信号。",
+    story: "民间常说“小暑大暑，上蒸下煮”。很多地方会在这段时间吃新米、喝消暑汤、晒伏姜，用饮食和生活仪式回应暑热。",
+    practice: "今日做法：午后避开高温户外运动，晚餐选择清爽汤菜，睡前减少冰饮和屏幕刺激。"
+  },
+  dashu: {
+    origin: "大暑通常是一年中暑热最盛的阶段，产品上适合把它作为“降负担、稳补水、避高温”的强提醒节点。",
+    phenology: "大暑三候常写作：腐草为萤，土润溽暑，大雨时行。它提示湿热、雷雨和闷热感会更明显。",
+    story: "不少地方有大暑喝伏茶、吃仙草、晒伏姜等习俗，本质都是用饮食和节律来应对暑湿。",
+    practice: "今日做法：减少午后户外训练，补水分次少量，饮食避免过甜过油。"
+  },
+  liqiu: {
+    origin: "立秋是秋季的开始，但很多地区暑热未退，适合作为“从清暑转向润养”的过渡节点。",
+    phenology: "立秋三候常写作：凉风至，白露生，寒蝉鸣。它强调暑热开始松动，早晚体感逐渐变化。",
+    story: "民间有贴秋膘、啃秋等习俗。产品中可提醒用户不要突然大补，而是先观察天气和身体状态。",
+    practice: "今日做法：晚餐从冰冷转向温和，运动从避暑恢复到规律低强度训练。"
+  },
+  chushu: {
+    origin: "处暑有“出暑”之意，表示暑热开始退场，适合引导用户恢复规律作息和轻力量训练。",
+    phenology: "处暑三候常写作：鹰乃祭鸟，天地始肃，禾乃登。它提示暑气收束、秋收将近。",
+    story: "处暑前后常有开渔节、吃鸭子等民俗，反映出从盛夏转向秋季饮食的变化。",
+    practice: "今日做法：恢复睡眠节律，增加轻力量和拉伸，饮食上减少冷饮并增加温和食材。"
+  }
+};
+
 const goalCopy = {
   light: [
     {
@@ -269,7 +296,17 @@ const els = {
   medicalPanel: document.querySelector(".medical-panel"),
   medicalRisk: document.querySelector("#medicalRisk"),
   medicalAdvice: document.querySelector("#medicalAdvice"),
-  medicalAck: document.querySelector("#medicalAck")
+  medicalAck: document.querySelector("#medicalAck"),
+  seasonSummary: document.querySelector("#seasonSummary"),
+  termDayText: document.querySelector("#termDayText"),
+  statusTitle: document.querySelector("#statusTitle"),
+  statusSummary: document.querySelector("#statusSummary"),
+  statusSafetyText: document.querySelector("#statusSafetyText"),
+  statusPracticeText: document.querySelector("#statusPracticeText"),
+  knowledgeText: document.querySelector("#knowledgeText"),
+  knowledgeTabs: document.querySelector(".knowledge-tabs"),
+  calorieInput: document.querySelector("#calorieInput"),
+  calorieResult: document.querySelector("#calorieResult")
 };
 
 els.timerText = document.querySelector("#timerText");
@@ -344,6 +381,8 @@ function render() {
   els.levelSelect.value = state.level;
   els.termName.textContent = term.name;
   els.termRange.textContent = term.range;
+  els.seasonSummary.textContent = `${term.theme}，系统会结合天气、目标和身体状态生成今日计划。`;
+  els.termDayText.textContent = "第 1 / 15 天";
   els.weatherCity.textContent = city.name;
   els.weatherText.textContent = city.weather;
   els.foodTitle.textContent = copy.food[0];
@@ -371,10 +410,39 @@ function render() {
   renderFeedback();
   renderConditions();
   renderMedicalNotice();
+  renderStatusSummary();
+  renderKnowledge();
+  renderCalorie();
   renderPractice();
   renderTimer();
   renderPlan();
   saveState();
+}
+
+function renderStatusSummary() {
+  const selected = [...state.conditions].map((key) => safetyRules[key].label);
+  els.statusTitle.textContent = selected.length ? "保守强度" : "常规强度";
+  els.statusSummary.textContent = selected.length
+    ? `已选择：${selected.join("、")}。系统已降低动作幅度和跟练时长。`
+    : "系统会根据身体状态、天气和运动基础调整饮食、运动和作息建议。";
+  els.statusSafetyText.textContent = selected.length ? "安全筛选已开启" : "安全筛选待选择";
+  els.statusPracticeText.textContent = `推荐${practiceData[state.practice].name}`;
+}
+
+function renderKnowledge(topic = getActiveKnowledgeTopic()) {
+  const knowledge = termKnowledge[state.term] || termKnowledge.xiaoshu;
+  els.knowledgeText.textContent = knowledge[topic] || knowledge.origin;
+}
+
+function getActiveKnowledgeTopic() {
+  return els.knowledgeTabs.querySelector("button.active")?.dataset.topic || "origin";
+}
+
+function renderCalorie() {
+  const kcal = Number(els.calorieInput.value) || 0;
+  const walkMinutes = Math.max(0, Math.round(kcal / 8.8));
+  const practiceMinutes = Math.max(0, Math.round(kcal / 19));
+  els.calorieResult.textContent = `约 ${walkMinutes} 分钟快走，或 ${practiceMinutes} 分钟中等强度跟练。`;
 }
 
 function renderMedicalNotice() {
@@ -698,6 +766,21 @@ function bindEvents() {
   els.medicalAck.addEventListener("change", (event) => {
     state.medicalAck = event.target.checked;
     saveState();
+  });
+  els.knowledgeTabs.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    els.knowledgeTabs.querySelectorAll("button").forEach((item) => {
+      item.classList.toggle("active", item === button);
+    });
+    renderKnowledge(button.dataset.topic);
+  });
+  els.calorieInput.addEventListener("input", renderCalorie);
+  document.querySelectorAll(".nav-groups a").forEach((link) => {
+    link.addEventListener("click", () => {
+      document.querySelectorAll(".nav-groups a").forEach((item) => item.classList.remove("active"));
+      link.classList.add("active");
+    });
   });
   document.querySelectorAll(".action-card").forEach((card) => {
     card.addEventListener("click", () => {
