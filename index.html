@@ -40,7 +40,7 @@
             <a class="nav-link" href="#history-section"><span>历</span>历史执行库</a>
             <a class="nav-link" href="#recipe-section"><span>餐</span>饮食记录</a>
             <a class="nav-link" href="#practice-section"><span>动</span>运动记录</a>
-            <a class="nav-link" href="#plan-section"><span>复</span>节气复盘</a>
+            <a class="nav-link" href="#recap-section"><span>复</span>节气复盘</a>
           </section>
 
           <section>
@@ -251,6 +251,43 @@
             <span id="planProgress" class="score-pill">第 1 天</span>
           </div>
           <div class="plan-strip" id="planStrip"></div>
+        </section>
+
+        <section class="recap-panel" id="recap-section" aria-label="节气执行复盘">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">节气复盘</p>
+              <h2>执行趋势与反馈</h2>
+            </div>
+            <span class="score-pill" id="recapScore">0%</span>
+          </div>
+          <div class="recap-grid">
+            <article class="recap-card">
+              <p class="eyebrow">完成率</p>
+              <strong id="recapCompletion">0/3</strong>
+              <div class="metric-bar"><span id="recapCompletionBar"></span></div>
+            </article>
+            <article class="recap-card">
+              <p class="eyebrow">运动沉淀</p>
+              <strong id="recapMinutes">0 分钟</strong>
+              <div class="metric-bar"><span id="recapMinutesBar"></span></div>
+            </article>
+            <article class="recap-card">
+              <p class="eyebrow">饮食执行</p>
+              <strong id="recapFoods">0 项食材</strong>
+              <div class="metric-bar"><span id="recapFoodsBar"></span></div>
+            </article>
+          </div>
+          <div class="recap-detail">
+            <article>
+              <p class="eyebrow">最近趋势</p>
+              <div class="trend-bars" id="trendBars"></div>
+            </article>
+            <article>
+              <p class="eyebrow">复盘摘要</p>
+              <p id="recapSummary">完成今日任务后，这里会生成节气周期复盘。</p>
+            </article>
+          </div>
         </section>
 
         <section class="detail-grid" aria-label="购物、反馈、历史">

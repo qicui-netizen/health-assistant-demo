@@ -277,7 +277,7 @@ const featureRoadmap = {
         title: "数据可视化复盘",
         level: "P1",
         reason: "自我追踪产品需要把执行、睡眠、运动和饮食变化展示成可理解的趋势。",
-        next: "增加周视图、节气视图、热量和完成率图表。"
+        next: "已加入节气复盘雏形；下一步扩展周视图、睡眠趋势和真实运动分钟。"
       }
     ]
   },
@@ -391,7 +391,16 @@ const els = {
   quickQuestions: document.querySelector(".quick-questions"),
   roadmapTabs: document.querySelector("#roadmapTabs"),
   roadmapGrid: document.querySelector("#roadmapGrid"),
-  roadmapFocus: document.querySelector("#roadmapFocus")
+  roadmapFocus: document.querySelector("#roadmapFocus"),
+  recapScore: document.querySelector("#recapScore"),
+  recapCompletion: document.querySelector("#recapCompletion"),
+  recapCompletionBar: document.querySelector("#recapCompletionBar"),
+  recapMinutes: document.querySelector("#recapMinutes"),
+  recapMinutesBar: document.querySelector("#recapMinutesBar"),
+  recapFoods: document.querySelector("#recapFoods"),
+  recapFoodsBar: document.querySelector("#recapFoodsBar"),
+  trendBars: document.querySelector("#trendBars"),
+  recapSummary: document.querySelector("#recapSummary")
 };
 
 els.timerText = document.querySelector("#timerText");
@@ -501,6 +510,7 @@ function render() {
   renderKnowledge();
   renderCalorie();
   renderHistory();
+  renderRecap();
   renderAssistantAnswer();
   renderRoadmap();
   renderPractice();
@@ -573,6 +583,80 @@ function saveTodayRecord() {
   ].slice(0, 6);
   saveState();
   renderHistory();
+  renderRecap();
+}
+
+function renderRecap() {
+  const term = termData[state.term];
+  const practice = practiceData[state.practice];
+  const completion = state.done.size;
+  const completionRate = Math.round((completion / 3) * 100);
+  const minutes = state.done.has("move") ? sumPracticeMinutes(practice) : 0;
+  const foodRate = term.shopping.length ? Math.round((state.bought.size / term.shopping.length) * 100) : 0;
+  const averageHistory = getHistoryAverage();
+  const overallScore = Math.round((completionRate * 0.5) + (foodRate * 0.25) + (averageHistory * 0.25));
+
+  els.recapScore.textContent = `${overallScore}%`;
+  els.recapCompletion.textContent = `${completion}/3`;
+  els.recapCompletionBar.style.width = `${completionRate}%`;
+  els.recapMinutes.textContent = `${minutes} 分钟`;
+  els.recapMinutesBar.style.width = `${Math.min(100, Math.round((minutes / 15) * 100))}%`;
+  els.recapFoods.textContent = `${state.bought.size} 项食材`;
+  els.recapFoodsBar.style.width = `${foodRate}%`;
+  renderTrendBars();
+  els.recapSummary.textContent = buildRecapSummary(overallScore, completion, minutes, foodRate);
+}
+
+function sumPracticeMinutes(practice) {
+  const seconds = practice.moves.reduce((total, move) => total + move.seconds, 0);
+  return Math.max(1, Math.round(seconds / 60));
+}
+
+function getHistoryAverage() {
+  if (!state.history.length) return Math.round((state.done.size / 3) * 100);
+  const total = state.history.reduce((sum, item) => sum + ((Number(item.done) || 0) / 3) * 100, 0);
+  return Math.round(total / state.history.length);
+}
+
+function renderTrendBars() {
+  const rows = state.history.length
+    ? state.history.slice(0, 6)
+    : [{ date: "今日", term: termData[state.term].name, done: state.done.size, practice: practiceData[state.practice].name }];
+  els.trendBars.innerHTML = "";
+  rows.forEach((row) => {
+    const done = Number(row.done) || 0;
+    const item = document.createElement("div");
+    item.className = "trend-row";
+    item.innerHTML = `
+      <span>${row.date}</span>
+      <div><i style="width: ${Math.round((done / 3) * 100)}%"></i></div>
+      <strong>${done}/3</strong>
+    `;
+    els.trendBars.appendChild(item);
+  });
+}
+
+function buildRecapSummary(score, completion, minutes, foodRate) {
+  const parts = [];
+  if (completion === 3) {
+    parts.push("今日作息、饮食、运动已形成完整闭环。");
+  } else if (completion > 0) {
+    parts.push(`今日已完成 ${completion} 项，建议优先补齐未完成的低成本任务。`);
+  } else {
+    parts.push("今日还未开始执行，先选一项最容易完成的任务即可。");
+  }
+  if (minutes > 0) {
+    parts.push(`运动跟练已沉淀约 ${minutes} 分钟。`);
+  } else {
+    parts.push("运动项尚未完成，可以从低强度跟练或呼吸放松开始。");
+  }
+  if (foodRate >= 60) {
+    parts.push("当季食材准备度较好，饮食执行阻力较低。");
+  } else {
+    parts.push("食材准备还偏少，建议先补 2-3 个高频食材。");
+  }
+  parts.push(`当前节气复盘得分 ${score}%，会随历史记录持续更新。`);
+  return parts.join(" ");
 }
 
 function renderAssistantAnswer() {
@@ -710,6 +794,8 @@ function renderShopping(term) {
         state.bought.delete(name);
       }
       saveState();
+      renderHistory();
+      renderRecap();
     });
     label.append(input, document.createTextNode(name));
     els.shoppingList.appendChild(label);

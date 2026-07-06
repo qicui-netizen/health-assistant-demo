@@ -426,6 +426,96 @@
   font-weight: 950;
 }
 
+.recap-panel {
+  margin-top: 18px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f8f4ea;
+  box-shadow: 0 10px 32px rgba(60, 48, 31, 0.07);
+}
+
+.recap-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.recap-card {
+  padding: 14px;
+  border: 1px solid #e5dac9;
+  border-radius: 8px;
+  background: #fffdf8;
+}
+
+.recap-card strong {
+  display: block;
+  margin-top: 4px;
+  color: var(--ink);
+  font-size: 26px;
+}
+
+.metric-bar {
+  height: 9px;
+  margin-top: 14px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #ebe3d5;
+}
+
+.metric-bar span,
+.trend-row i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--green), #7aa773);
+  transition: width 0.2s ease;
+}
+
+.recap-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 0.9fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.recap-detail article {
+  padding: 14px;
+  border: 1px solid #e5dac9;
+  border-radius: 8px;
+  background: #fffdf8;
+}
+
+.recap-detail p:last-child {
+  margin-bottom: 0;
+  color: #4d554c;
+  font-weight: 750;
+}
+
+.trend-bars {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.trend-row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 10px;
+  color: #4d554c;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.trend-row div {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #ebe3d5;
+}
+
 html {
   scroll-behavior: smooth;
 }
@@ -453,7 +543,9 @@ article[id] {
   .hero-grid .season-hero,
   .content-grid,
   .assistant-grid,
-  .roadmap-grid {
+  .roadmap-grid,
+  .recap-grid,
+  .recap-detail {
     grid-template-columns: 1fr;
   }
 }
