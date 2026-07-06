@@ -277,8 +277,73 @@
   background: #f7f2e8;
 }
 
-.assistant-panel button {
+.assistant-panel button,
+.small-action {
   margin-top: 12px;
+}
+
+.small-action {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--green);
+  border-radius: 8px;
+  background: #fffdf8;
+  color: var(--green);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.quick-questions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.quick-questions button {
+  min-height: 30px;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid #d8d0c2;
+  border-radius: 999px;
+  background: #fffdf8;
+  color: #4d554c;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.assistant-field {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  color: var(--muted);
+  font-weight: 800;
+}
+
+.assistant-field textarea {
+  width: 100%;
+  min-height: 78px;
+  resize: vertical;
+  border: 1px solid #d8d0c2;
+  border-radius: 8px;
+  background: #fffdf8;
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.55;
+  padding: 10px;
+}
+
+.assistant-answer {
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid rgba(47, 123, 95, 0.18);
+  border-radius: 8px;
+  background: #fffdf8;
+  color: #3f4a42;
+  font-weight: 750;
+  line-height: 1.7;
 }
 
 html {

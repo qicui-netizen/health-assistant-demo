@@ -246,7 +246,8 @@ const state = {
   medicalAck: false,
   done: new Set(),
   bought: new Set(),
-  feedback: ""
+  feedback: "",
+  history: []
 };
 
 const els = {
@@ -255,6 +256,7 @@ const els = {
   goalSelect: document.querySelector("#goalSelect"),
   levelSelect: document.querySelector("#levelSelect"),
   resetButton: document.querySelector("#resetButton"),
+  generateButton: document.querySelector("#generateButton"),
   weatherCity: document.querySelector("#weatherCity"),
   weatherText: document.querySelector("#weatherText"),
   foodTitle: document.querySelector("#foodTitle"),
@@ -306,7 +308,13 @@ const els = {
   knowledgeText: document.querySelector("#knowledgeText"),
   knowledgeTabs: document.querySelector(".knowledge-tabs"),
   calorieInput: document.querySelector("#calorieInput"),
-  calorieResult: document.querySelector("#calorieResult")
+  calorieResult: document.querySelector("#calorieResult"),
+  historyList: document.querySelector("#historyList"),
+  saveHistoryButton: document.querySelector("#saveHistoryButton"),
+  assistantQuestion: document.querySelector("#assistantQuestion"),
+  askAssistantButton: document.querySelector("#askAssistantButton"),
+  assistantAnswer: document.querySelector("#assistantAnswer"),
+  quickQuestions: document.querySelector(".quick-questions")
 };
 
 els.timerText = document.querySelector("#timerText");
@@ -341,6 +349,7 @@ function loadState() {
     state.done = new Set(saved.done || []);
     state.bought = new Set(saved.bought || []);
     state.feedback = saved.feedback || "";
+    state.history = Array.isArray(saved.history) ? saved.history.slice(0, 6) : [];
   } catch {
     localStorage.removeItem("healthAssistantDemo");
   }
@@ -359,7 +368,8 @@ function saveState() {
     medicalAck: state.medicalAck,
     done: [...state.done],
     bought: [...state.bought],
-    feedback: state.feedback
+    feedback: state.feedback,
+    history: state.history
   }));
 }
 
@@ -413,6 +423,8 @@ function render() {
   renderStatusSummary();
   renderKnowledge();
   renderCalorie();
+  renderHistory();
+  renderAssistantAnswer();
   renderPractice();
   renderTimer();
   renderPlan();
@@ -443,6 +455,81 @@ function renderCalorie() {
   const walkMinutes = Math.max(0, Math.round(kcal / 8.8));
   const practiceMinutes = Math.max(0, Math.round(kcal / 19));
   els.calorieResult.textContent = `约 ${walkMinutes} 分钟快走，或 ${practiceMinutes} 分钟中等强度跟练。`;
+}
+
+function renderHistory() {
+  const term = termData[state.term];
+  const completed = ["food", "move", "rest"].filter((task) => state.done.has(task));
+  const pending = 3 - completed.length;
+  const latest = [
+    `${term.name} Day 1：${completed.length === 3 ? "今日计划已完成" : "今日计划进行中"}`,
+    `已完成 ${completed.length}/3 项，待完成 ${pending} 项`,
+    `已购食材 ${state.bought.size} 项${state.feedback ? "，已有推荐反馈" : ""}`
+  ];
+  const rows = state.history.length
+    ? state.history.map((item) => `${item.date} · ${item.term} · 完成 ${item.done}/3 · ${item.practice}`)
+    : latest;
+
+  els.historyList.innerHTML = "";
+  rows.slice(0, 6).forEach((text) => {
+    const item = document.createElement("span");
+    item.textContent = text;
+    els.historyList.appendChild(item);
+  });
+}
+
+function saveTodayRecord() {
+  const term = termData[state.term];
+  const practice = practiceData[state.practice];
+  const date = new Date().toLocaleDateString("zh-CN", { month: "2-digit", day: "2-digit" });
+  state.history = [
+    {
+      date,
+      term: term.name,
+      done: state.done.size,
+      practice: practice.name,
+      feedback: state.feedback || "未反馈",
+      conditions: [...state.conditions].map((key) => safetyRules[key].label)
+    },
+    ...state.history
+  ].slice(0, 6);
+  saveState();
+  renderHistory();
+}
+
+function renderAssistantAnswer() {
+  const question = els.assistantQuestion.value.trim();
+  els.assistantAnswer.textContent = buildAssistantAnswer(question);
+}
+
+function buildAssistantAnswer(question) {
+  const term = termData[state.term];
+  const city = cityData[state.city];
+  const practice = practiceData[state.practice];
+  const selected = [...state.conditions].map((key) => safetyRules[key].label);
+  const conditionText = selected.length ? `你当前选择了${selected.join("、")}，` : "";
+  const lower = question.toLowerCase();
+
+  if (question.includes("五禽戏") || question.includes("八段锦") || question.includes("跟练") || question.includes("运动")) {
+    const avoided = getAvoidedPractices();
+    const risky = avoided.has("wuqinxi") ? "五禽戏当前不优先推荐，因为你选择的身体状态可能不适合较多重心移动。" : "五禽戏可以作为进阶选择，但要控制幅度和速度。";
+    return `${conditionText}${term.name}主题是“${term.theme}”。今日更推荐${practice.name}：${practice.fit}。${risky}如果出现头晕、胸闷、疼痛或明显不适，应立即停止。`;
+  }
+
+  if (question.includes("饮食") || question.includes("吃") || question.includes("食谱") || question.includes("高温")) {
+    const foods = city.humid ? term.humidFoods : term.dryFoods;
+    return `${term.name}在${city.name}的天气提示是“${city.weather}”。饮食建议围绕${term.theme}，优先选择${foods.slice(0, 4).join("、")}，少油少甜，补水分次进行。`;
+  }
+
+  if (question.includes("睡") || question.includes("作息") || question.includes("晚上") || question.includes("疲劳")) {
+    return `${conditionText}今晚建议按今日作息任务执行：${els.restTitle.textContent}。睡前 30 分钟降低屏幕、咖啡因和高强度运动刺激，如果今天疲劳，就把跟练改成低强度拉伸或呼吸放松。`;
+  }
+
+  if (lower.includes("kcal") || question.includes("热量") || question.includes("消耗")) {
+    return `你可以在热量转化计算器里输入 kcal。当前数值对应${els.calorieResult.textContent}这个换算用于建立体感，不建议把每天运动只简化成热量抵消。`;
+  }
+
+  return `${term.name}今日建议围绕“${term.theme}”：饮食清爽、运动避开高温峰值、作息减少刺激。${conditionText}如果有疾病、孕产、术后恢复或正在用药，请先咨询专业人士。`;
 }
 
 function renderMedicalNotice() {
@@ -776,6 +863,15 @@ function bindEvents() {
     renderKnowledge(button.dataset.topic);
   });
   els.calorieInput.addEventListener("input", renderCalorie);
+  els.assistantQuestion.addEventListener("input", renderAssistantAnswer);
+  els.askAssistantButton.addEventListener("click", renderAssistantAnswer);
+  els.quickQuestions.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    els.assistantQuestion.value = button.dataset.question;
+    renderAssistantAnswer();
+  });
+  els.saveHistoryButton.addEventListener("click", saveTodayRecord);
   document.querySelectorAll(".nav-groups a").forEach((link) => {
     link.addEventListener("click", () => {
       document.querySelectorAll(".nav-groups a").forEach((item) => item.classList.remove("active"));
@@ -799,6 +895,13 @@ function bindEvents() {
     state.feedback = "";
     state.practiceTouched = false;
     state.variant = 0;
+    resetTimer();
+    render();
+  });
+  els.generateButton.addEventListener("click", () => {
+    state.variant = (state.variant + 1) % goalCopy[state.goal].length;
+    state.done.clear();
+    state.feedback = "";
     resetTimer();
     render();
   });

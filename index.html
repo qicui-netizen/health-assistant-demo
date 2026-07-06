@@ -61,7 +61,7 @@
           </div>
           <div class="top-actions">
             <button type="button" id="resetButton">重置今日</button>
-            <button class="primary-button" type="button">生成今日计划</button>
+            <button class="primary-button" type="button" id="generateButton">生成今日计划</button>
           </div>
         </section>
 
@@ -275,13 +275,14 @@
           </article>
 
           <article class="info-panel" id="history-section">
-            <p class="eyebrow">历史执行库</p>
-            <h2>最近执行</h2>
-            <div class="history-list">
-              <span>小暑 Day 1：今日计划进行中</span>
-              <span>已完成：饮食记录、午后补水</span>
-              <span>待完成：运动跟练、睡前作息</span>
+            <div class="section-heading compact">
+              <div>
+                <p class="eyebrow">历史执行库</p>
+                <h2>最近执行</h2>
+              </div>
+              <button class="small-action" type="button" id="saveHistoryButton">保存今日</button>
             </div>
+            <div class="history-list" id="historyList"></div>
           </article>
         </section>
 
@@ -370,9 +371,17 @@
           <article class="info-panel assistant-panel" id="assistant-section">
             <p class="eyebrow">健康问答助手</p>
             <h2>问问今日计划</h2>
-            <div class="question-box">小暑高温天，肩颈不适还能练五禽戏吗？</div>
-            <p>助手会结合节气、天气、身体状态和安全边界回答。</p>
-            <button type="button">打开问答</button>
+            <div class="quick-questions" aria-label="快捷问题">
+              <button type="button" data-question="今天适合练八段锦还是五禽戏？">跟练怎么选</button>
+              <button type="button" data-question="小暑高温天饮食要注意什么？">饮食注意</button>
+              <button type="button" data-question="晚上睡不好，今天作息怎么调？">作息调整</button>
+            </div>
+            <label class="assistant-field">
+              <span>你的问题</span>
+              <textarea id="assistantQuestion" rows="3">小暑高温天，肩颈不适还能练五禽戏吗？</textarea>
+            </label>
+            <button type="button" id="askAssistantButton">生成回答</button>
+            <div class="assistant-answer" id="assistantAnswer">助手会结合节气、天气、身体状态和安全边界回答。</div>
           </article>
         </section>
       </main>
