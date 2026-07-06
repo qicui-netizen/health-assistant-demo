@@ -234,6 +234,80 @@ const safetyRules = {
   }
 };
 
+const featureRoadmap = {
+  core: {
+    label: "MVP 核心",
+    items: [
+      {
+        title: "个性化节气计划",
+        level: "P0",
+        reason: "市场趋势从通用建议转向按身体状态、目标和环境生成计划。",
+        next: "补齐 24 节气内容库，并接入真实节气日期计算。"
+      },
+      {
+        title: "执行打卡与历史库",
+        level: "P0",
+        reason: "健康产品的留存依赖行为闭环，用户需要看到自己是否真的完成。",
+        next: "增加连续天数、节气周期完成率和复盘摘要。"
+      },
+      {
+        title: "安全筛选与禁忌提示",
+        level: "P0",
+        reason: "运动、饮食和健康建议必须先建立风险边界，尤其是慢病和身体不适人群。",
+        next: "扩展孕产、术后、慢病、用药、过敏和忌口标签。"
+      }
+    ]
+  },
+  growth: {
+    label: "增长增强",
+    items: [
+      {
+        title: "AI 健康问答与解释推荐",
+        level: "P1",
+        reason: "用户不只想知道做什么，也想知道为什么这样推荐。",
+        next: "把规则问答升级为 RAG/大模型问答，并增加引用来源。"
+      },
+      {
+        title: "跟练动作资产",
+        level: "P1",
+        reason: "短时、低门槛、可跟练内容更容易形成日常习惯。",
+        next: "为八段锦、五禽戏、易筋经补动作图片、动图或视频。"
+      },
+      {
+        title: "数据可视化复盘",
+        level: "P1",
+        reason: "自我追踪产品需要把执行、睡眠、运动和饮食变化展示成可理解的趋势。",
+        next: "增加周视图、节气视图、热量和完成率图表。"
+      }
+    ]
+  },
+  moat: {
+    label: "长期壁垒",
+    items: [
+      {
+        title: "可穿戴与健康数据接入",
+        level: "P2",
+        reason: "未来健康助手会从静态推荐走向基于睡眠、心率、恢复状态的动态调整。",
+        next: "预留 Apple Health、Fitbit、Samsung Health 等数据字段。"
+      },
+      {
+        title: "专业内容审核体系",
+        level: "P2",
+        reason: "养生内容容易泛化，建立专家审核和证据分级能提高可信度。",
+        next: "给每条建议增加来源、适用人群、禁忌和审核状态。"
+      },
+      {
+        title: "社区与家庭共练",
+        level: "P2",
+        reason: "健康行为很受社会支持影响，家庭和小组共练能提升坚持率。",
+        next: "增加家庭计划、提醒、共练房间和轻量排行榜。"
+      }
+    ]
+  }
+};
+
+let activeRoadmapTrack = "core";
+
 const state = {
   term: "xiaoshu",
   city: "losangeles",
@@ -314,7 +388,10 @@ const els = {
   assistantQuestion: document.querySelector("#assistantQuestion"),
   askAssistantButton: document.querySelector("#askAssistantButton"),
   assistantAnswer: document.querySelector("#assistantAnswer"),
-  quickQuestions: document.querySelector(".quick-questions")
+  quickQuestions: document.querySelector(".quick-questions"),
+  roadmapTabs: document.querySelector("#roadmapTabs"),
+  roadmapGrid: document.querySelector("#roadmapGrid"),
+  roadmapFocus: document.querySelector("#roadmapFocus")
 };
 
 els.timerText = document.querySelector("#timerText");
@@ -425,6 +502,7 @@ function render() {
   renderCalorie();
   renderHistory();
   renderAssistantAnswer();
+  renderRoadmap();
   renderPractice();
   renderTimer();
   renderPlan();
@@ -530,6 +608,28 @@ function buildAssistantAnswer(question) {
   }
 
   return `${term.name}今日建议围绕“${term.theme}”：饮食清爽、运动避开高温峰值、作息减少刺激。${conditionText}如果有疾病、孕产、术后恢复或正在用药，请先咨询专业人士。`;
+}
+
+function renderRoadmap() {
+  const track = featureRoadmap[activeRoadmapTrack] || featureRoadmap.core;
+  els.roadmapFocus.textContent = track.label;
+  els.roadmapTabs.querySelectorAll("button").forEach((button) => {
+    button.classList.toggle("active", button.dataset.track === activeRoadmapTrack);
+  });
+  els.roadmapGrid.innerHTML = "";
+  track.items.forEach((item) => {
+    const card = document.createElement("article");
+    card.className = "roadmap-card";
+    card.innerHTML = `
+      <div>
+        <span class="priority-badge">${item.level}</span>
+        <h3>${item.title}</h3>
+      </div>
+      <p>${item.reason}</p>
+      <strong>下一步：${item.next}</strong>
+    `;
+    els.roadmapGrid.appendChild(card);
+  });
 }
 
 function renderMedicalNotice() {
@@ -870,6 +970,12 @@ function bindEvents() {
     if (!button) return;
     els.assistantQuestion.value = button.dataset.question;
     renderAssistantAnswer();
+  });
+  els.roadmapTabs.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    activeRoadmapTrack = button.dataset.track;
+    renderRoadmap();
   });
   els.saveHistoryButton.addEventListener("click", saveTodayRecord);
   document.querySelectorAll(".nav-groups a").forEach((link) => {

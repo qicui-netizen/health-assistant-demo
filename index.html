@@ -46,6 +46,7 @@
           <section>
             <h2>助手与档案</h2>
             <a class="nav-link" href="#assistant-section"><span>问</span>健康问答助手</a>
+            <a class="nav-link" href="#roadmap-section"><span>图</span>功能路线图</a>
             <a class="nav-link" href="#profile-section"><span>档</span>个人健康档案</a>
             <a class="nav-link" href="#profile-section"><span>忌</span>忌口与过敏</a>
             <a class="nav-link" href="#condition-section"><span>险</span>身体状态与风险</a>
@@ -383,6 +384,22 @@
             <button type="button" id="askAssistantButton">生成回答</button>
             <div class="assistant-answer" id="assistantAnswer">助手会结合节气、天气、身体状态和安全边界回答。</div>
           </article>
+        </section>
+
+        <section class="roadmap-panel" id="roadmap-section" aria-label="功能优先级与未来路线图">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">联网调研沉淀</p>
+              <h2>功能优先级与未来增加</h2>
+            </div>
+            <span class="score-pill" id="roadmapFocus">MVP 核心</span>
+          </div>
+          <div class="roadmap-tabs" id="roadmapTabs">
+            <button class="active" type="button" data-track="core">MVP 核心</button>
+            <button type="button" data-track="growth">增长增强</button>
+            <button type="button" data-track="moat">长期壁垒</button>
+          </div>
+          <div class="roadmap-grid" id="roadmapGrid"></div>
         </section>
       </main>
     </div>
